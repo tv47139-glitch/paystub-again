@@ -1,0 +1,444 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Ontario Paystub — Form Layout (Interactive v2)</title>
+<style>
+  :root { --bg:#f3f4f6; --ink:#111827; --muted:#6b7280; --brand:#0ea5e9; --line:#d1d5db; --panel:#ffffff; }
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--bg);color:var(--ink);font-family:ui-sans-serif,system-ui,-apple-system,Segoe UI,Roboto,Helvetica,Arial,"Noto Sans","Liberation Sans",sans-serif}
+  .sheet{max-width:980px;margin:24px auto;background:var(--panel);box-shadow:0 2px 10px rgba(0,0,0,.06);border:1px solid var(--line)}
+  .header{display:flex;justify-content:space-between;padding:16px 20px;border-bottom:2px solid var(--line)}
+  .brand{display:flex;gap:12px;align-items:center}
+  .logo{width:42px;height:42px;border-radius:8px;background:linear-gradient(135deg,#0ea5e9,#6366f1)}
+  .name{font-weight:700}
+  .title{text-align:right}
+  .title h1{margin:0;font-size:20px}
+  .title .sub{color:var(--muted);font-size:12px}
+  .section-title{padding:10px 20px;background:#f9fafb;border-top:1px solid var(--line);border-bottom:1px solid var(--line);font-size:13px;font-weight:700}
+  .block{padding:12px 20px;border-bottom:1px solid var(--line)}
+  .grid{display:grid;gap:12px}
+  .grid.cols-4{grid-template-columns:repeat(4,1fr)}
+  .grid.cols-2{grid-template-columns:1.2fr .8fr}
+  .cell label{display:block;font-size:12px;color:var(--muted)}
+  .cell div{font-size:14px;font-weight:600}
+  table{width:100%;border-collapse:collapse}
+  th,td{border-bottom:1px solid var(--line);padding:10px 8px;font-size:14px}
+  th{text-align:left;color:var(--muted);font-weight:600}
+  td.amount{text-align:right}
+  .ytd{color:var(--muted)}
+  .code{color:#374151;font-family:ui-monospace,SFMono-Regular,Menlo,Monaco,Consolas,"Liberation Mono",monospace;font-size:12px}
+  .help{color:var(--brand);text-decoration:none;font-weight:700}
+  .help:hover{text-decoration:underline}
+  .footer{display:flex;justify-content:space-between;padding:12px 20px}
+  .tools{display:flex;gap:8px;align-items:center}
+  .btn{border:1px solid var(--line);background:#fff;padding:6px 10px;border-radius:6px;cursor:pointer}
+  .btn.primary{background:var(--brand);color:#fff;border-color:var(--brand)}
+  .explain{position:fixed;right:24px;bottom:24px;width:360px;max-height:60vh;overflow:auto;background:#111827;color:#f9fafb;border-radius:12px;box-shadow:0 8px 20px rgba(0,0,0,.25);border:1px solid #0f172a}
+  .explain header{padding:10px 12px;border-bottom:1px solid #1f2937;display:flex;justify-content:space-between;align-items:center}
+  .explain header h3{margin:0;font-size:15px}
+  .explain .content{padding:10px 12px;font-size:14px}
+  .explain .content a{color:#38bdf8}
+  .hidden{display:none}
+  .highlight{background:#fffbe6}
+</style>
+</head>
+<body>
+<div class="sheet" id="sheet">
+  <!-- Header -->
+  <div class="header">
+    <div class="brand">
+      <div class="logo" aria-hidden="true"></div>
+      <div>
+        <div class="name">Maple Learning Ltd.</div>
+        <div class="code">BN: 12345 6789</div>
+      </div>
+    </div>
+    <div class="title">
+      <h1>PAY STATEMENT</h1>
+      <div class="sub">Ontario · Educational Example</div>
+    </div>
+  </div>
+
+  <!-- Employee & Period Block (with address + SIN) -->
+  <div class="block">
+    <div class="grid cols-2">
+      <div>
+        <div class="grid cols-4">
+          <div class="cell">
+            <label>Employee</label>
+            <div>Alex Chen · ID 000217</div>
+          </div>
+          <div class="cell">
+            <label>Pay Period</label>
+            <div>Dec 22, 2025 – Jan 04, 2026 <a class="help" href="#" data-key="payPeriod">?</a></div>
+          </div>
+          <div class="cell">
+            <label>Pay Date</label>
+            <div>Jan 06, 2026 <a class="help" href="#" data-key="payDate">?</a></div>
+          </div>
+          <div class="cell">
+            <label>Frequency</label>
+            <div>Biweekly</div>
+          </div>
+        </div>
+        <div style="margin-top:10px" class="grid cols-4">
+          <div class="cell" style="grid-column:1 / span 2">
+            <label>Recipient Address</label>
+            <div>Alex Chen<br/>123 Riverside Dr, Apt 12<br/>London, ON N6A 5B8<br/>Canada <a class="help" href="#" data-key="address">?</a></div>
+          </div>
+          <div class="cell" style="grid-column:3 / span 2">
+            <label>Social Insurance Number (SIN)</label>
+            <div>123 456 789 <a class="help" href="#" data-key="sin">?</a></div>
+          </div>
+        </div>
+      </div>
+      <div>
+        <div class="cell">
+          <label>Department</label>
+          <div>Student Services</div>
+        </div>
+        <div class="cell" style="margin-top:8px">
+          <label>Delivery</label>
+          <div>Direct Deposit → ****4123</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Earnings (includes Statutory Holiday) -->
+  <div class="section-title">EARNINGS</div>
+  <div class="block">
+    <table>
+      <thead>
+        <tr>
+          <th>Description</th>
+          <th>Hours/Units</th>
+          <th>Rate</th>
+          <th class="amount">Current</th>
+          <th class="amount ytdcol">YTD <a class="help" href="#" data-key="ytd">?</a></th>
+          <th></th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr data-key="regularEarnings">
+          <td>Regular</td>
+          <td><a class="help" href="#" data-key="hours">72.00</a></td>
+          <td><a class="help" href="#" data-key="hourlyRate">$28.00</a></td>
+          <td class="amount">$2,016.00 <a class="help" href="#">?</a></td>
+          <td class="amount ytdcol ytd"><a class="help" href="#" data-key="ytd">$31,136.00</a></td>
+          <td class="code">E01</td>
+        </tr>
+        <tr data-key="statHoliday">
+          <td>Statutory Holiday (Christmas Day)</td>
+          <td><a class="help" href="#" data-key="hours">8.00</a></td>
+          <td><a class="help" href="#" data-key="hourlyRate">$28.00</a></td>
+          <td class="amount">$224.00 <a class="help" href="#">?</a></td>
+          <td class="amount ytdcol ytd"><a class="help" href="#" data-key="ytd">$1,120.00</a></td>
+          <td class="code">E05</td>
+        </tr>
+        <tr data-key="overtime">
+          <td>Overtime (1.5×)</td>
+          <td><a class="help" href="#" data-key="hours">4.00</a></td>
+          <td><a class="help" href="#" data-key="hourlyRate">$42.00</a></td>
+          <td class="amount">$168.00 <a class="help" href="#">?</a></td>
+          <td class="amount ytdcol ytd"><a class="help" href="#" data-key="ytd">$2,268.00</a></td>
+          <td class="code">E02</td>
+        </tr>
+        <tr data-key="bonus">
+          <td>Bonus</td>
+          <td>—</td>
+          <td>—</td>
+          <td class="amount">$100.00 <a class="help" href="#">?</a></td>
+          <td class="amount ytdcol ytd"><a class="help" href="#" data-key="ytd">$2,030.00</a></td>
+          <td class="code">E10</td>
+        </tr>
+        <tr data-key="vacationPay">
+          <td>Vacation Pay (4% of vacationable wages)</td>
+          <td>—</td>
+          <td>—</td>
+          <td class="amount">$100.32 <a class="help" href="#">?</a></td>
+          <td class="amount ytdcol ytd"><a class="help" href="#" data-key="ytd">$1,462.16</a></td>
+          <td class="code">E15</td>
+        </tr>
+        <tr class="highlight">
+          <td><strong>Gross Pay</strong></td>
+          <td></td>
+          <td></td>
+          <td class="amount"><strong>$2,608.32</strong> <a class="help" href="#" data-key="grossPay">?</a></td>
+          <td class="amount ytdcol ytd"><a class="help" href="#" data-key="ytd"><strong>$36,654.32</strong></a></td>
+          <td></td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+
+  <!-- Vacation Section -->
+  <div class="section-title">VACATION</div>
+  <div class="block">
+    <table>
+      <thead>
+        <tr>
+          <th>Description</th>
+          <th>Balance</th>
+          <th class="amount">Current</th>
+          <th class="amount ytdcol">YTD</th>
+          <th></th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr data-key="vacationAccrual">
+          <td>Vacation Accrual Balance</td>
+          <td><a class="help" href="#" data-key="vacation">40.0 hrs</a></td>
+          <td class="amount">—</td>
+          <td class="amount ytdcol ytd"><a class="help" href="#" data-key="vacation">Accruing</a></td>
+          <td class="code">V01</td>
+        </tr>
+        <tr data-key="vacationPay">
+          <td>Vacation Pay (paid‑out this period)</td>
+          <td>—</td>
+          <td class="amount">$100.32 <a class="help" href="#">?</a></td>
+          <td class="amount ytdcol ytd"><a class="help" href="#" data-key="ytd">$1,462.16</a></td>
+          <td class="code">V10</td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+
+  <!-- Deductions -->
+  <div class="section-title">DEDUCTIONS</div>
+  <div class="block">
+    <table>
+      <thead>
+        <tr>
+          <th>Description</th>
+          <th>Code</th>
+          <th class="amount">Current</th>
+          <th class="amount ytdcol">YTD</th>
+          <th></th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr data-key="federalTax">
+          <td>Federal Income Tax</td>
+          <td class="code">D01</td>
+          <td class="amount">−$255.00 <a class="help" href="#">?</a></td>
+          <td class="amount ytdcol ytd"><a class="help" href="#" data-key="ytd">−$3,655.00</a></td>
+          <td></td>
+        </tr>
+        <tr data-key="provincialTax">
+          <td>Ontario Income Tax</td>
+          <td class="code">D02</td>
+          <td class="amount">−$138.00 <a class="help" href="#">?</a></td>
+          <td class="amount ytdcol ytd"><a class="help" href="#" data-key="ytd">−$2,038.00</a></td>
+          <td></td>
+        </tr>
+        <tr data-key="cpp">
+          <td>CPP Contribution</td>
+          <td class="code">D20</td>
+          <td class="amount">−$141.98 <a class="help" href="#">?</a></td>
+          <td class="amount ytdcol ytd"><a class="help" href="#" data-key="ytd">−$3,111.98</a></td>
+          <td></td>
+        </tr>
+        <tr data-key="ei">
+          <td>EI Premium</td>
+          <td class="code">D30</td>
+          <td class="amount">−$40.88 <a class="help" href="#">?</a></td>
+          <td class="amount ytdcol ytd"><a class="help" href="#" data-key="ytd">−$560.88</a></td>
+          <td></td>
+        </tr>
+        <tr data-key="benefits">
+          <td>Group Benefits</td>
+          <td class="code">D40</td>
+          <td class="amount">−$60.00 <a class="help" href="#">?</a></td>
+          <td class="amount ytdcol ytd"><a class="help" href="#" data-key="ytd">−$840.00</a></td>
+          <td></td>
+        </tr>
+        <tr data-key="unionDues">
+          <td>Union Dues</td>
+          <td class="code">D50</td>
+          <td class="amount">−$25.00 <a class="help" href="#">?</a></td>
+          <td class="amount ytdcol ytd"><a class="help" href="#" data-key="ytd">−$350.00</a></td>
+          <td></td>
+        </tr>
+        <tr class="highlight">
+          <td><strong>Total Deductions</strong></td>
+          <td></td>
+          <td class="amount"><strong>−$660.86</strong></td>
+          <td class="amount ytdcol ytd"><a class="help" href="#" data-key="ytd"><strong>−$10,556.86</strong></a></td>
+          <td></td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+
+  <!-- Totals -->
+  <div class="section-title">TOTALS</div>
+  <div class="block">
+    <table>
+      <tbody>
+        <tr>
+          <td>Gross Pay</td>
+          <td class="amount">$2,608.32</td>
+          <td class="amount ytdcol ytd"><a class="help" href="#" data-key="ytd">$36,654.32</a></td>
+        </tr>
+        <tr>
+          <td>Total Deductions</td>
+          <td class="amount">−$660.86</td>
+          <td class="amount ytdcol ytd"><a class="help" href="#" data-key="ytd">−$10,556.86</a></td>
+        </tr>
+        <tr>
+          <td><strong>Net Pay</strong></td>
+          <td class="amount"><strong>$1,947.46</strong> <a class="help" href="#" data-key="netPay">?</a></td>
+          <td class="amount ytdcol ytd"><a class="help" href="#" data-key="ytd"><strong>$26,097.46</strong></a></td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+
+  <!-- Footer Tools -->
+  <div class="footer">
+    <div class="tools">
+      <button class="btn" id="toggleYTD">Toggle YTD</button>
+      <button class="btn" id="clearHL">Clear highlights</button>
+      <button class="btn primary" id="printBtn">Print / Save PDF</button>
+    </div>
+    <div style="font-weight:700">Deposit: $1,947.46 → Account ****4123</div>
+  </div>
+</div>
+
+<!-- Explanation Pane -->
+<div class="explain hidden" id="explain">
+  <header>
+    <h3 id="expTitle">Explanation</h3>
+    <button class="btn" id="closeExp">Close</button>
+  </header>
+  <div class="content" id="expBody">
+    <p>Select a <strong>?</strong> or a highlighted value (e.g., hours, rate, YTD) to learn more.</p>
+    <p><em>References</em>: CRA Ontario Payroll Deductions Tables — T4032ON (Jan 2026); Ontario ESA (vacation & public holiday pay); CPP/EI 2026 thresholds.</p>
+  </div>
+</div>
+
+<script>
+  const exp = document.getElementById('explain');
+  const expTitle = document.getElementById('expTitle');
+  const expBody = document.getElementById('expBody');
+
+  const notes = {
+    address: {
+      title: 'Recipient Address',
+      body: 'Employee mailing address used for verification by lenders/benefits administrators. Keep it current with HR/payroll.'
+    },
+    sin: {
+      title: 'Social Insurance Number (SIN)',
+      body: 'A nine‑digit government identifier used for tax reporting and benefits. Handle with care—do not share your SIN unnecessarily; employers use it to issue T4 slips and remit payroll deductions.'
+    },
+    payPeriod: {
+      title: 'Pay Period',
+      body: 'The date range of work/earnings covered by this pay statement. Hours, holiday pay, and overtime within this range appear on this stub.'
+    },
+    payDate: {
+      title: 'Pay Date',
+      body: 'The date funds are paid or deposited. Direct deposits may arrive on this date; paper cheques may be available earlier for pick‑up.'
+    },
+    hours: {
+      title: 'Hours / Units',
+      body: 'Number of hours worked (or units earned) in the period. Verify against your timesheet; hours drive calculations for regular, overtime, and holiday pay.'
+    },
+    hourlyRate: {
+      title: 'Hourly Rate',
+      body: 'Your pay per hour for this earning line. Overtime/premium rates are shown separately (e.g., 1.5×).'
+    },
+    ytd: {
+      title: 'Year‑to‑Date (YTD)',
+      body: 'Cumulative totals from Jan 1 to the current pay date. Useful for tracking annual earnings/deductions and spotting anomalies.'
+    },
+    grossPay: {
+      title: 'Gross Pay',
+      body: 'Total earnings before deductions (regular + statutory holiday + overtime + bonus + vacation pay). Forms the basis for CPP/EI calculations.'
+    },
+    regularEarnings: {
+      title: 'Regular Earnings',
+      body: 'Base pay for hours worked: 72 × $28 = $2,016 in this example.'
+    },
+    statHoliday: {
+      title: 'Statutory Holiday Pay (Ontario)',
+      body: 'Paid for public holidays per Ontario\'s ESA. Some employers pay holiday pay as average daily pay; others record paid holiday hours. Working on the holiday may add premium pay or a substitute day off.'
+    },
+    overtime: {
+      title: 'Overtime',
+      body: 'Premium pay (often 1.5×) for hours beyond thresholds. Included in gross and typically pensionable/insurable.'
+    },
+    bonus: {
+      title: 'Bonus',
+      body: 'Taxable earnings; CPP/EI treatment depends on CRA rules and plan design.'
+    },
+    vacation: {
+      title: 'Vacation Accrual',
+      body: 'Ontario minimum vacation entitlement is at least 2 weeks (≥4% vacation pay) for employees with <5 years of service, and 3 weeks (≥6%) for 5+ years. Accrual shows available time; pay may be paid out each period or upon vacation.'
+    },
+    vacationPay: {
+      title: 'Vacation Pay',
+      body: 'Calculated as a percentage of vacationable wages (commonly 4% or 6%). In this example, 4% × $2,508 = $100.32. Vacation pay is taxable and generally subject to CPP/EI.'
+    },
+    federalTax: {
+      title: 'Federal Income Tax',
+      body: 'Withheld using CRA deduction tables and your TD1 claims. Remitted to CRA and reported on T4.'
+    },
+    provincialTax: {
+      title: 'Ontario Income Tax',
+      body: 'Provincial withholding applied alongside federal per CRA tables and pay frequency.'
+    },
+    cpp: {
+      title: 'CPP Contribution',
+      body: 'Employee and employer each contribute a percentage of pensionable earnings above the $3,500 annual basic exemption, up to YMPE; CPP2 applies above YMPE to YAMPE.'
+    },
+    ei: {
+      title: 'Employment Insurance (EI)',
+      body: 'EI premiums are withheld on insurable earnings up to the annual maximum; employer contributes 1.4× the employee portion.'
+    },
+    benefits: {
+      title: 'Group Benefits',
+      body: 'Voluntary deductions (health/dental, life). Check plan documents for coverage and cost share.'
+    },
+    unionDues: {
+      title: 'Union Dues',
+      body: 'Deducted per collective agreement; may be tax‑deductible and reported on your T4/T4A.'
+    },
+    netPay: {
+      title: 'Net Pay',
+      body: 'Take‑home pay: gross minus statutory and voluntary deductions; confirm against your deposit.'
+    }
+  };
+
+  function openExplain(key, row){
+    const note = notes[key];
+    if(!note) return;
+    document.querySelectorAll('tr').forEach(r=>r.classList.remove('highlight'));
+    if(row) row.classList.add('highlight');
+    expTitle.textContent = note.title;
+    expBody.innerHTML = `<p>${note.body}</p>`;
+    exp.classList.remove('hidden');
+  }
+
+  document.querySelectorAll('a.help').forEach(a=>{
+    a.addEventListener('click', (e)=>{
+      e.preventDefault();
+      const tr = e.target.closest('tr');
+      const key = e.target.dataset.key || tr?.dataset.key;
+      openExplain(key, tr);
+    });
+  });
+
+  document.getElementById('closeExp').addEventListener('click', ()=>exp.classList.add('hidden'));
+  document.getElementById('toggleYTD').addEventListener('click', ()=>{
+    document.querySelectorAll('.ytdcol').forEach(el=>{ el.style.display = (el.style.display==='none') ? '' : 'none'; });
+  });
+  document.getElementById('clearHL').addEventListener('click', ()=>{
+    document.querySelectorAll('tr').forEach(r=>r.classList.remove('highlight'));
+  });
+  document.getElementById('printBtn').addEventListener('click', ()=>window.print());
+</script>
+</body>
+</html>
